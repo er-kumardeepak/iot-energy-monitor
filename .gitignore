@@ -3,6 +3,7 @@ __pycache__/
 *.log
 *.bak.*
 .freebuff
+.env
 
 # Local runtime databases and SQLite journal files
 data/*.db

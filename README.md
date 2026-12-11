@@ -25,6 +25,32 @@ The database writer is asynchronous: `serial_manager.py` sends packets to `Datab
 - JavaScript / Chart.js / WebSocket
 - Local static assets for Raspberry Pi/offline operation
 
+## Prerequisites
+
+- Python 3.11 or newer
+- An EM2M single-phase meter and/or EM4M three-phase meter
+- UART or USB-RS485 serial hardware
+- Read/write access to the serial device and project directory
+- Linux/Raspberry Pi OS is recommended for live hardware operation
+
+## Hardware Serial Protocol
+
+The serial reader accepts newline-delimited `DATA:` packets using this format:
+
+```text
+DATA:<10 EM2M values>|<13 EM4M values>
+```
+
+The EM2M section contains voltage, current, power factor, frequency, kW, kVAr, kVA, kWh, kVArh, and kVAh. The EM4M section contains phase voltages V1-V3, currents I1-I3, power factor, frequency, kW, kVAr, kVA, kWh, and kVArh.
+
+Example:
+
+```text
+DATA:230.1,2.40,0.98,50.02,0.53,0.11,0.54,12.40,2.10,13.20|230.2,231.0,229.8,4.10,3.95,4.20,0.96,50.01,2.80,0.62,2.91,38.20,8.40
+```
+
+The serial baud rate and port are stored in `config.json` and can be changed from the dashboard Settings panel. Each packet must arrive on a single line, followed by `\n`.
+
 ## Installation
 
 ```bash
@@ -41,14 +67,16 @@ Runtime settings are stored in `config.json`. The serial defaults are:
 - Port: `/dev/ttyS0`
 - Baud: `115200`
 
-Database settings can be configured through environment variables:
+Database settings can be configured through environment variables or a local `.env` file in the project root:
 
 ```bash
-export VOLTIX_DB_PATH=/absolute/path/to/voltix_energy.db
-export VOLTIX_CSV_DIR=/absolute/path/to/export/directory
+VOLTIX_DB_PATH=/absolute/path/to/voltix_energy.db
+VOLTIX_CSV_DIR=/absolute/path/to/export/directory
 ```
 
-The default database is `data/voltix_energy.db`.
+Environment variables take precedence over the local `.env` file. The default database is `data/voltix_energy.db`, and the default CSV export directory is `data/`.
+
+Do not commit `.env`, because it may contain machine-specific or private configuration.
 
 ## Start the Application
 
@@ -164,6 +192,61 @@ When a meter cumulative reading is available, compare it against these calculate
 - Missing serial data is shown as unavailable or warming up, not as zero consumption.
 - Serial hardware availability depends on OS permissions and the configured device path.
 
+## Model Preparation and Retraining
+
+Prepare the unified NILM dataset and retrain all supported model bundles:
+
+```bash
+python3 prepare_and_train_models.py
+```
+
+Reuse an existing `dataset/nilm_full.csv` and retrain without rebuilding the source dataset:
+
+```bash
+python3 prepare_and_train_models.py --train-only
+```
+
+After retraining, reload the running backend from the dashboard or call:
+
+```bash
+curl -X POST http://localhost:8000/api/model/reload
+```
+
+Training requires the bundled `VOLTEX_NILM/VOLTEX_NILM/dataset/` sources. The script updates:
+
+- `dataset/nilm_full.csv` and related reports
+- `models/nilm_refined_bundle.joblib`
+- `models/forecast_refined_bundle.joblib`
+- `models/anomaly_refined_bundle.joblib`
+- `models/plugload_classifier_bundle.joblib`
+- `models/refined_report.json`
+
+## Project Structure
+
+```text
+app.py                      FastAPI application and REST/WebSocket routes
+analytics_engine.py         Forecasting, power-quality, and anomaly analytics
+serial_manager.py           Serial transport and DATA packet parsing
+nilm_features.py            Shared feature construction for ML inference
+nilm_service.py             Dataset, bundle loading, and prediction services
+prepare_and_train_models.py Dataset preparation and model retraining
+config.json                 Runtime serial and threshold settings
+database/db_manager.py      SQLite schema, ingestion queue, exports, and summaries
+data/                       Runtime database and CSV exports
+dataset/                    Unified NILM dataset and reports
+models/                     Runtime-trained model bundles
+static/                     Browser dashboard assets
+VOLTEX_NILM/                Source datasets, training artifacts, scripts, and reports
+```
+
+## Troubleshooting
+
+- **Serial device is unavailable:** verify `/dev/ttyS0` or `/dev/ttyUSB0`, run `ls -l /dev/tty*`, and ensure the application user belongs to the `dialout` group.
+- **No live readings:** confirm the hardware sends one valid newline-terminated `DATA:` packet per sample and that the EM2M/EM4M value counts are correct.
+- **Database is offline:** verify the project directory is writable and the `VOLTIX_DB_PATH` parent directory exists.
+- **Models are unavailable:** confirm all `.joblib` files exist under `models/`, then call `/api/model/reload`.
+- **The dashboard cannot load assets:** serve the app through FastAPI; opening `static/index.html` directly may prevent API and WebSocket connections.
+
 ## Validation
 
 Use:
@@ -174,3 +257,9 @@ node --check static/app.js
 node --check static/dashboards.js
 python3 app.py
 ```
+
+Open `http://localhost:8000/docs` for the interactive FastAPI documentation.
+
+## License and Disclaimer
+
+Add the repository license before distributing the project as an installed or commercial product. NILM and anomaly predictions are decision-support estimates, not certified electrical measurements or fault diagnoses.
