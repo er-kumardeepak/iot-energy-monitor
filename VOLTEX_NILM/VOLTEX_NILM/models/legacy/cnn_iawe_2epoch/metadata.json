@@ -1,0 +1,28 @@
+{
+  "model": "seq2point_cnn",
+  "framework": "pytorch 2.14.1+cpu (CPU)",
+  "targets": [
+    "fridge_w"
+  ],
+  "train_features": [
+    "mains_w_window"
+  ],
+  "input_window_s": 120,
+  "normalisation": {
+    "mains_mean_w": 730.97705078125,
+    "mains_std_w": 904.7644653320312,
+    "target_mean_w": [
+      58.35005569458008
+    ],
+    "target_std_w": [
+      46.796470642089844
+    ]
+  },
+  "ground_truth": "sub-metered appliance channels from iAWE (measured, not simulated)",
+  "not_trained_on": {
+    "fan_count_0_7": "no source in project or public archive records per-customer fan counts",
+    "bulb_count_0_5": "no source records per-fixture bulb counts",
+    "fan_power_w": "iAWE does not meter a fan channel - requires the VOLTIX fan/bulb recording",
+    "bulb_power_w": "iAWE does not meter a lighting channel - requires the same recording"
+  }
+}

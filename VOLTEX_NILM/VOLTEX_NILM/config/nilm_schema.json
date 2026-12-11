@@ -1,0 +1,58 @@
+{
+  "dataset": "dataset/processed/nilm_10s.csv.gz",
+  "source": {
+    "name": "iAWE - Indian Dataset for Ambient Water and Energy",
+    "custodian": "Zenodo record 24361973",
+    "license": "CC BY 4.0",
+    "url": "https://zenodo.org/records/24361973/files/electricity.tar.gz",
+    "sha256": "70fb99369a658d4817427de24dfc1be81889e49dd743f2aa08349793f45145f6",
+    "native_seconds": 1,
+    "homes": 1
+  },
+  "resampling": {
+    "block_seconds": 10,
+    "min_observed_seconds_per_block": 6,
+    "value": "mean of the observed 1 s samples inside the block",
+    "missing_policy": "NaN kept; no interpolation and no zero-fill"
+  },
+  "timestamp_column": "block_start_s",
+  "session_column": "segment_id",
+  "aggregate_inputs": [
+    "mains_w"
+  ],
+  "aggregate_definition": "meter 1 + meter 2 whole-home active power (W)",
+  "targets": [
+    "fridge_w",
+    "air_conditioner_w",
+    "air_conditioner_m5_w",
+    "washing_machine_w",
+    "laptop_computer_w",
+    "iron_w",
+    "kitchen_outlets_w",
+    "television_w",
+    "water_filter_w",
+    "water_motor_w"
+  ],
+  "on_threshold_w": 10.0,
+  "window": {
+    "length_blocks": 18,
+    "stride_blocks": 6,
+    "length_seconds": 180
+  },
+  "rows": 495407,
+  "columns": [
+    "block_start_s",
+    "mains_w",
+    "segment_id",
+    "fridge_w",
+    "air_conditioner_w",
+    "air_conditioner_m5_w",
+    "washing_machine_w",
+    "laptop_computer_w",
+    "iron_w",
+    "kitchen_outlets_w",
+    "television_w",
+    "water_filter_w",
+    "water_motor_w"
+  ]
+}

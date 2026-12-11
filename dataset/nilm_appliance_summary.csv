@@ -1,0 +1,10 @@
+appliance,total_kwh,mean_kw,peak_kw,on_share_pct,measured_samples
+air_conditioner,95.206,0.1387,1.9597,8.12,3343
+air_conditioner_m5,95.109,0.1386,1.9501,12.34,5083
+fridge,45.225,0.0659,0.2201,75.96,40030
+laptop_computer,10.532,0.0153,0.1012,41.33,19451
+television,3.951,0.0058,0.0772,7.87,3240
+washing_machine,0.821,0.0012,0.4614,0.57,237
+iron,0.64,0.0009,1.2004,0.13,74
+water_filter,0.295,0.0004,0.0557,0.68,20791
+kitchen_outlets,0.169,0.0002,1.3434,0.02,242

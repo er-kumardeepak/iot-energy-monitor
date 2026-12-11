@@ -1,0 +1,213 @@
+{
+  "target": "air_conditioner_w",
+  "arch": "gru",
+  "data": "dataset/processed/nilm_10s.csv.gz",
+  "window_blocks": 18,
+  "window_seconds": 180,
+  "stride_blocks": 6,
+  "block_seconds": 10,
+  "split": {
+    "policy": "whole 10 s-block segments assigned chronologically; windows only inside a segment; test untouched during tuning",
+    "fractions": {
+      "train": 0.7,
+      "val": 0.15,
+      "test": 0.15
+    },
+    "train_segments": 137,
+    "val_segments": 50,
+    "test_segments": 35
+  },
+  "windows": {
+    "train": 1654,
+    "train_used": 1654,
+    "val": 337,
+    "test": 444
+  },
+  "normalisation": {
+    "mains_mean_w": 2835.964599609375,
+    "mains_std_w": 1366.7774658203125,
+    "target_mean_w": 1414.376220703125,
+    "target_std_w": 670.9327392578125
+  },
+  "on_threshold_w": 10.0,
+  "best_val_mse_normalised": 0.05846680700778961,
+  "epochs_run": 9,
+  "parameters": 29873,
+  "seed": 0,
+  "train_seconds": 4.4,
+  "history": [
+    {
+      "epoch": 1,
+      "train_mse": 0.7956635232704006,
+      "val_mse": 0.42521169781684875,
+      "lr": 0.001
+    },
+    {
+      "epoch": 2,
+      "train_mse": 0.4714385851983436,
+      "val_mse": 0.1186462864279747,
+      "lr": 0.001
+    },
+    {
+      "epoch": 3,
+      "train_mse": 0.3862478433598054,
+      "val_mse": 0.05846680700778961,
+      "lr": 0.001
+    },
+    {
+      "epoch": 4,
+      "train_mse": 0.37081711464522105,
+      "val_mse": 0.0895112007856369,
+      "lr": 0.001
+    },
+    {
+      "epoch": 5,
+      "train_mse": 0.35553367812515313,
+      "val_mse": 0.11441711336374283,
+      "lr": 0.001
+    },
+    {
+      "epoch": 6,
+      "train_mse": 0.34346014034214734,
+      "val_mse": 0.0708884447813034,
+      "lr": 0.0005
+    },
+    {
+      "epoch": 7,
+      "train_mse": 0.3277849813038089,
+      "val_mse": 0.08108945190906525,
+      "lr": 0.0005
+    },
+    {
+      "epoch": 8,
+      "train_mse": 0.3179385214503472,
+      "val_mse": 0.08947394788265228,
+      "lr": 0.0005
+    },
+    {
+      "epoch": 9,
+      "train_mse": 0.3064741518938556,
+      "val_mse": 0.07695109397172928,
+      "lr": 0.00025
+    }
+  ],
+  "validation": {
+    "cnn": {
+      "mae_w": 114.76884460449219,
+      "rmse_w": 162.23093108282404,
+      "r2": 0.02004784345626831,
+      "on_off_precision": 1.0,
+      "on_off_recall": 1.0,
+      "on_off_f1": 1.0,
+      "on_off_accuracy": 1.0,
+      "tp": 337,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "n": 337,
+      "true_on_fraction": 1.0
+    },
+    "baseline_constant": {
+      "mae_w": 347.8957824707031,
+      "rmse_w": 362.89900454534177,
+      "r2": -3.903533458709717,
+      "on_off_precision": 1.0,
+      "on_off_recall": 1.0,
+      "on_off_f1": 1.0,
+      "on_off_accuracy": 1.0,
+      "tp": 337,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "n": 337,
+      "true_on_fraction": 1.0
+    },
+    "baseline_ridge": {
+      "mae_w": 401.13970947265625,
+      "rmse_w": 438.52848752960165,
+      "r2": -6.160332202911377,
+      "on_off_precision": 1.0,
+      "on_off_recall": 1.0,
+      "on_off_f1": 1.0,
+      "on_off_accuracy": 1.0,
+      "tp": 337,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "n": 337,
+      "true_on_fraction": 1.0
+    }
+  },
+  "test": {
+    "cnn": {
+      "mae_w": 128.75454711914062,
+      "rmse_w": 236.62760002533517,
+      "r2": -1.2737345695495605,
+      "on_off_precision": 1.0,
+      "on_off_recall": 1.0,
+      "on_off_f1": 1.0,
+      "on_off_accuracy": 1.0,
+      "tp": 444,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "n": 444,
+      "true_on_fraction": 1.0,
+      "energy_kwh_actual": 12.826373100280762,
+      "energy_kwh_pred": 12.182012557983398,
+      "energy_error_pct": -5.023715880237872,
+      "evaluated_hours": 7.4
+    },
+    "baseline_constant": {
+      "mae_w": 337.1694030761719,
+      "rmse_w": 355.43519759233186,
+      "r2": -4.130147457122803,
+      "on_off_precision": 1.0,
+      "on_off_recall": 1.0,
+      "on_off_f1": 1.0,
+      "on_off_accuracy": 1.0,
+      "tp": 444,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "n": 444,
+      "true_on_fraction": 1.0,
+      "energy_kwh_actual": 12.826373100280762,
+      "energy_kwh_pred": 10.46638298034668,
+      "energy_error_pct": -18.399512484806973,
+      "evaluated_hours": 7.4
+    },
+    "baseline_ridge": {
+      "mae_w": 327.5728454589844,
+      "rmse_w": 392.3297998814263,
+      "r2": -5.250453948974609,
+      "on_off_precision": 1.0,
+      "on_off_recall": 1.0,
+      "on_off_f1": 1.0,
+      "on_off_accuracy": 1.0,
+      "tp": 444,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "n": 444,
+      "true_on_fraction": 1.0,
+      "energy_kwh_actual": 12.826373100280762,
+      "energy_kwh_pred": 10.966840744018555,
+      "energy_error_pct": -14.497725442132218,
+      "evaluated_hours": 7.4
+    }
+  },
+  "software": {
+    "python": "3.13.5",
+    "torch": "2.9.1+cpu",
+    "numpy": "2.3.2",
+    "pandas": "2.3.2"
+  },
+  "targets_all": [
+    "air_conditioner_w"
+  ],
+  "feature_order": [
+    "mains_w window, oldest -> newest"
+  ],
+  "output": "models/nilm/air_conditioner_w_gru_w18"
+}

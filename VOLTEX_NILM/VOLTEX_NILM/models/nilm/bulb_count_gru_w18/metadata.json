@@ -1,0 +1,31 @@
+{
+  "model": "gru_nilm",
+  "arch": "gru",
+  "framework": "pytorch 2.9.1+cpu (CPU)",
+  "target": "bulb_count",
+  "targets_all": [
+    "bulb_count"
+  ],
+  "feature_order": [
+    "mains_w window, oldest -> newest"
+  ],
+  "aggregate_input": "mains_w (whole-home active power, measured)",
+  "block_seconds": 10,
+  "window_blocks": 18,
+  "window_seconds": 180,
+  "stride_blocks": 6,
+  "normalisation": {
+    "mains_mean_w": 1042.2750244140625,
+    "mains_std_w": 1174.7978515625,
+    "target_mean_w": 1.7723749876022339,
+    "target_std_w": 1.39214289188385
+  },
+  "on_threshold_w": 10.0,
+  "seed": 0,
+  "not_trainable_from_source": {
+    "fan_w": "iAWE has no fan channel",
+    "bulb_w": "iAWE has no lighting channel",
+    "heater_w": "iAWE has no heater sub-meter",
+    "water_motor_w": "meter has 27 usable 10 s blocks and sentinel spikes"
+  }
+}

@@ -1,0 +1,364 @@
+{
+  "primary_dataset": "dataset/raw/Plugload-dataset-master/pldata.csv",
+  "individual_recordings": {
+    "header": "none (headerless CSV)",
+    "rows_per_file": 24,
+    "columns_in_order": [
+      "hour",
+      "minute",
+      "second",
+      "reserved",
+      "v",
+      "i",
+      "p",
+      "s",
+      "q",
+      "pf",
+      "ih3",
+      "ih5",
+      "ih7",
+      "ih9",
+      "ih11",
+      "ih13",
+      "ih15",
+      "ih17",
+      "ih19",
+      "ih21",
+      "ih23",
+      "ih25",
+      "ih27",
+      "ih29",
+      "ithd",
+      "vh3",
+      "vh5",
+      "vh7",
+      "vh9",
+      "vh11",
+      "vh13",
+      "vh15",
+      "vh17",
+      "vh19",
+      "vh21",
+      "vh23",
+      "vh25",
+      "vh27",
+      "vh29",
+      "vthd",
+      "trailing"
+    ],
+    "notes": [
+      "Column 4 ('reserved') is empty in all 600 files and is dropped.",
+      "Columns 5-40 are the same 36 electrical quantities, in the same order, as pldata.csv columns 1-36.",
+      "The pf column contains '<value> LG' tokens in 128 files; the numeric part matches pldata.csv.",
+      "Electrical content of every file was matched to exactly one pldata recording (mean max abs difference 0.0 due to identical rounding).",
+      "hour/minute/second are wall-clock fields local to the recording; there is no date field."
+    ]
+  },
+  "electrical_columns": {
+    "v": {
+      "position_pldata_0based": 0,
+      "position_raw_file_0based": 4,
+      "unit_hypothesis": "V (RMS voltage)",
+      "used_as_feature": true,
+      "trust": "high"
+    },
+    "i": {
+      "position_pldata_0based": 1,
+      "position_raw_file_0based": 5,
+      "unit_hypothesis": "A (RMS current)",
+      "used_as_feature": true,
+      "trust": "high"
+    },
+    "p": {
+      "position_pldata_0based": 2,
+      "position_raw_file_0based": 6,
+      "unit_hypothesis": "W (active power)",
+      "used_as_feature": true,
+      "trust": "high"
+    },
+    "s": {
+      "position_pldata_0based": 3,
+      "position_raw_file_0based": 7,
+      "unit_hypothesis": "VA (apparent power)",
+      "used_as_feature": true,
+      "trust": "high"
+    },
+    "q": {
+      "position_pldata_0based": 4,
+      "position_raw_file_0based": 8,
+      "unit_hypothesis": "var (reactive power, fundamental)",
+      "used_as_feature": true,
+      "trust": "high"
+    },
+    "pf": {
+      "position_pldata_0based": 5,
+      "position_raw_file_0based": 9,
+      "unit_hypothesis": "dimensionless (0-1)",
+      "used_as_feature": true,
+      "trust": "high"
+    },
+    "ih3": {
+      "position_pldata_0based": 6,
+      "position_raw_file_0based": 10,
+      "unit_hypothesis": "A-like magnitude of odd current harmonic order *",
+      "used_as_feature": true,
+      "trust": "low"
+    },
+    "ih5": {
+      "position_pldata_0based": 7,
+      "position_raw_file_0based": 11,
+      "unit_hypothesis": "A-like magnitude of odd current harmonic order *",
+      "used_as_feature": true,
+      "trust": "low"
+    },
+    "ih7": {
+      "position_pldata_0based": 8,
+      "position_raw_file_0based": 12,
+      "unit_hypothesis": "A-like magnitude of odd current harmonic order *",
+      "used_as_feature": true,
+      "trust": "low"
+    },
+    "ih9": {
+      "position_pldata_0based": 9,
+      "position_raw_file_0based": 13,
+      "unit_hypothesis": "A-like magnitude of odd current harmonic order *",
+      "used_as_feature": true,
+      "trust": "low"
+    },
+    "ih11": {
+      "position_pldata_0based": 10,
+      "position_raw_file_0based": 14,
+      "unit_hypothesis": "A-like magnitude of odd current harmonic order *",
+      "used_as_feature": true,
+      "trust": "low"
+    },
+    "ih13": {
+      "position_pldata_0based": 11,
+      "position_raw_file_0based": 15,
+      "unit_hypothesis": "A-like magnitude of odd current harmonic order *",
+      "used_as_feature": true,
+      "trust": "low"
+    },
+    "ih15": {
+      "position_pldata_0based": 12,
+      "position_raw_file_0based": 16,
+      "unit_hypothesis": "A-like magnitude of odd current harmonic order *",
+      "used_as_feature": true,
+      "trust": "low"
+    },
+    "ih17": {
+      "position_pldata_0based": 13,
+      "position_raw_file_0based": 17,
+      "unit_hypothesis": "A-like magnitude of odd current harmonic order *",
+      "used_as_feature": true,
+      "trust": "low"
+    },
+    "ih19": {
+      "position_pldata_0based": 14,
+      "position_raw_file_0based": 18,
+      "unit_hypothesis": "A-like magnitude of odd current harmonic order *",
+      "used_as_feature": true,
+      "trust": "low"
+    },
+    "ih21": {
+      "position_pldata_0based": 15,
+      "position_raw_file_0based": 19,
+      "unit_hypothesis": "A-like magnitude of odd current harmonic order *",
+      "used_as_feature": true,
+      "trust": "low"
+    },
+    "ih23": {
+      "position_pldata_0based": 16,
+      "position_raw_file_0based": 20,
+      "unit_hypothesis": "A-like magnitude of odd current harmonic order *",
+      "used_as_feature": true,
+      "trust": "low"
+    },
+    "ih25": {
+      "position_pldata_0based": 17,
+      "position_raw_file_0based": 21,
+      "unit_hypothesis": "A-like magnitude of odd current harmonic order *",
+      "used_as_feature": true,
+      "trust": "low"
+    },
+    "ih27": {
+      "position_pldata_0based": 18,
+      "position_raw_file_0based": 22,
+      "unit_hypothesis": "A-like magnitude of odd current harmonic order *",
+      "used_as_feature": true,
+      "trust": "low"
+    },
+    "ih29": {
+      "position_pldata_0based": 19,
+      "position_raw_file_0based": 23,
+      "unit_hypothesis": "A-like magnitude of odd current harmonic order *",
+      "used_as_feature": true,
+      "trust": "low"
+    },
+    "ithd": {
+      "position_pldata_0based": 20,
+      "position_raw_file_0based": 24,
+      "unit_hypothesis": "magnitude-like (NOT a percentage - see quality report)",
+      "used_as_feature": true,
+      "trust": "low"
+    },
+    "vh3": {
+      "position_pldata_0based": 21,
+      "position_raw_file_0based": 25,
+      "unit_hypothesis": "V-like magnitude of odd voltage harmonic order *",
+      "used_as_feature": true,
+      "trust": "low"
+    },
+    "vh5": {
+      "position_pldata_0based": 22,
+      "position_raw_file_0based": 26,
+      "unit_hypothesis": "V-like magnitude of odd voltage harmonic order *",
+      "used_as_feature": true,
+      "trust": "low"
+    },
+    "vh7": {
+      "position_pldata_0based": 23,
+      "position_raw_file_0based": 27,
+      "unit_hypothesis": "V-like magnitude of odd voltage harmonic order *",
+      "used_as_feature": true,
+      "trust": "low"
+    },
+    "vh9": {
+      "position_pldata_0based": 24,
+      "position_raw_file_0based": 28,
+      "unit_hypothesis": "V-like magnitude of odd voltage harmonic order *",
+      "used_as_feature": true,
+      "trust": "low"
+    },
+    "vh11": {
+      "position_pldata_0based": 25,
+      "position_raw_file_0based": 29,
+      "unit_hypothesis": "V-like magnitude of odd voltage harmonic order *",
+      "used_as_feature": true,
+      "trust": "low"
+    },
+    "vh13": {
+      "position_pldata_0based": 26,
+      "position_raw_file_0based": 30,
+      "unit_hypothesis": "V-like magnitude of odd voltage harmonic order *",
+      "used_as_feature": true,
+      "trust": "low"
+    },
+    "vh15": {
+      "position_pldata_0based": 27,
+      "position_raw_file_0based": 31,
+      "unit_hypothesis": "V-like magnitude of odd voltage harmonic order *",
+      "used_as_feature": true,
+      "trust": "low"
+    },
+    "vh17": {
+      "position_pldata_0based": 28,
+      "position_raw_file_0based": 32,
+      "unit_hypothesis": "V-like magnitude of odd voltage harmonic order *",
+      "used_as_feature": true,
+      "trust": "low"
+    },
+    "vh19": {
+      "position_pldata_0based": 29,
+      "position_raw_file_0based": 33,
+      "unit_hypothesis": "V-like magnitude of odd voltage harmonic order *",
+      "used_as_feature": true,
+      "trust": "low"
+    },
+    "vh21": {
+      "position_pldata_0based": 30,
+      "position_raw_file_0based": 34,
+      "unit_hypothesis": "V-like magnitude of odd voltage harmonic order *",
+      "used_as_feature": true,
+      "trust": "low"
+    },
+    "vh23": {
+      "position_pldata_0based": 31,
+      "position_raw_file_0based": 35,
+      "unit_hypothesis": "V-like magnitude of odd voltage harmonic order *",
+      "used_as_feature": true,
+      "trust": "low"
+    },
+    "vh25": {
+      "position_pldata_0based": 32,
+      "position_raw_file_0based": 36,
+      "unit_hypothesis": "V-like magnitude of odd voltage harmonic order *",
+      "used_as_feature": true,
+      "trust": "low"
+    },
+    "vh27": {
+      "position_pldata_0based": 33,
+      "position_raw_file_0based": 37,
+      "unit_hypothesis": "V-like magnitude of odd voltage harmonic order *",
+      "used_as_feature": true,
+      "trust": "low"
+    },
+    "vh29": {
+      "position_pldata_0based": 34,
+      "position_raw_file_0based": 38,
+      "unit_hypothesis": "V-like magnitude of odd voltage harmonic order *",
+      "used_as_feature": true,
+      "trust": "low"
+    },
+    "vthd": {
+      "position_pldata_0based": 35,
+      "position_raw_file_0based": 39,
+      "unit_hypothesis": "magnitude-like (NOT a percentage - see quality report)",
+      "used_as_feature": true,
+      "trust": "low"
+    }
+  },
+  "metadata_columns": {
+    "filename": {
+      "role": "recording identifier",
+      "trust": "low",
+      "reason": "corrupted for 26 recordings and not globally unique"
+    },
+    "device": {
+      "role": "appliance category label (7 classes)",
+      "trust": "high"
+    },
+    "device name": {
+      "role": "physical device + brand/model",
+      "trust": "high"
+    },
+    "voltagerange": {
+      "role": "nominal voltage condition V200/V210/V220/V230",
+      "trust": "high"
+    },
+    "Status": {
+      "role": "operating state code (on/sl/fb/mb)",
+      "trust": "high"
+    },
+    "devicenumber": {
+      "role": "physical device identifier 1-70",
+      "trust": "high"
+    },
+    "State": {
+      "role": "numeric operating-state code 1-12",
+      "trust": "high",
+      "reason": "monitor fb and mb share State 5"
+    },
+    "Type": {
+      "role": "numeric appliance category 1-7",
+      "trust": "high"
+    }
+  },
+  "recording_key": [
+    "device name",
+    "filename"
+  ],
+  "leakage_warning": "filename, device, device name, voltagerange, Status, devicenumber, State and Type are target/metadata columns and must never be used as electrical input features.",
+  "unit_summary": {
+    "v": "volts RMS",
+    "i": "amps RMS",
+    "p": "watts",
+    "s": "volt-amperes",
+    "q": "var (fundamental)",
+    "pf": "ratio 0-1",
+    "ih3..ih29": "odd current harmonics, order 3-29, magnitude in amps (absolute scale unverified)",
+    "vh3..vh29": "odd voltage harmonics, order 3-29, magnitude in volts (absolute scale unverified)",
+    "ithd": "norm of ih harmonics (NOT a percentage)",
+    "vthd": "norm of vh harmonics (NOT a percentage)"
+  }
+}

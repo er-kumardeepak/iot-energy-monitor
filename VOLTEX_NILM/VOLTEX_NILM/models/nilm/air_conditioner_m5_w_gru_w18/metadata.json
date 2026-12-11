@@ -1,0 +1,31 @@
+{
+  "model": "gru_nilm",
+  "arch": "gru",
+  "framework": "pytorch 2.9.1+cpu (CPU)",
+  "target": "air_conditioner_m5_w",
+  "targets_all": [
+    "air_conditioner_m5_w"
+  ],
+  "feature_order": [
+    "mains_w window, oldest -> newest"
+  ],
+  "aggregate_input": "mains_w (whole-home active power, measured)",
+  "block_seconds": 10,
+  "window_blocks": 18,
+  "window_seconds": 180,
+  "stride_blocks": 6,
+  "normalisation": {
+    "mains_mean_w": 2575.722900390625,
+    "mains_std_w": 1287.703125,
+    "target_mean_w": 1390.7623291015625,
+    "target_std_w": 635.2909545898438
+  },
+  "on_threshold_w": 10.0,
+  "seed": 0,
+  "not_trainable_from_source": {
+    "fan_w": "iAWE has no fan channel",
+    "bulb_w": "iAWE has no lighting channel",
+    "heater_w": "iAWE has no heater sub-meter",
+    "water_motor_w": "meter has 27 usable 10 s blocks and sentinel spikes"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "model": "ridge_on_window_statistics",
+  "alpha": 1.0,
+  "features": [
+    "mean",
+    "std",
+    "min",
+    "max",
+    "median",
+    "p25",
+    "p75",
+    "abs_diff_sum",
+    "second_half_mean",
+    "first_half_mean",
+    "last_sample"
+  ],
+  "feature_order": "see scripts/train_cnn.py::window_features",
+  "coef": [
+    0.0995340570807457,
+    -0.37824746966362,
+    -0.1479082703590393,
+    0.035904448479413986,
+    0.051924098283052444,
+    -0.07839701324701309,
+    0.031032660976052284,
+    0.021335240453481674,
+    -0.13121818006038666,
+    0.04037448763847351,
+    0.1022273600101471
+  ],
+  "intercept": 94.27745056152344,
+  "target": "fan_power_w",
+  "window_blocks": 18,
+  "block_seconds": 10,
+  "on_threshold_w": 10.0,
+  "note": "predictions are clipped to >= 0 at inference"
+}

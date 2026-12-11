@@ -1,0 +1,201 @@
+{
+  "target": "air_conditioner_m5_w",
+  "arch": "gru",
+  "data": "dataset/processed/nilm_10s.csv.gz",
+  "window_blocks": 18,
+  "window_seconds": 180,
+  "stride_blocks": 6,
+  "block_seconds": 10,
+  "split": {
+    "policy": "whole 10 s-block segments assigned chronologically; windows only inside a segment; test untouched during tuning",
+    "fractions": {
+      "train": 0.7,
+      "val": 0.15,
+      "test": 0.15
+    },
+    "train_segments": 242,
+    "val_segments": 41,
+    "test_segments": 32
+  },
+  "windows": {
+    "train": 1848,
+    "train_used": 1848,
+    "val": 340,
+    "test": 455
+  },
+  "normalisation": {
+    "mains_mean_w": 2575.722900390625,
+    "mains_std_w": 1287.703125,
+    "target_mean_w": 1390.7623291015625,
+    "target_std_w": 635.2909545898438
+  },
+  "on_threshold_w": 10.0,
+  "best_val_mse_normalised": 1.3121542930603027,
+  "epochs_run": 7,
+  "parameters": 29873,
+  "seed": 0,
+  "train_seconds": 1.8,
+  "history": [
+    {
+      "epoch": 1,
+      "train_mse": 0.7841783336230687,
+      "val_mse": 1.3121542930603027,
+      "lr": 0.001
+    },
+    {
+      "epoch": 2,
+      "train_mse": 0.4478064274891114,
+      "val_mse": 1.4654626846313477,
+      "lr": 0.001
+    },
+    {
+      "epoch": 3,
+      "train_mse": 0.3524670907945344,
+      "val_mse": 1.5908955335617065,
+      "lr": 0.001
+    },
+    {
+      "epoch": 4,
+      "train_mse": 0.3402977567730528,
+      "val_mse": 1.4984976053237915,
+      "lr": 0.0005
+    },
+    {
+      "epoch": 5,
+      "train_mse": 0.33541070279620944,
+      "val_mse": 1.5159260034561157,
+      "lr": 0.0005
+    },
+    {
+      "epoch": 6,
+      "train_mse": 0.33494703374899826,
+      "val_mse": 1.4334555864334106,
+      "lr": 0.0005
+    },
+    {
+      "epoch": 7,
+      "train_mse": 0.33267014083408175,
+      "val_mse": 1.4499527215957642,
+      "lr": 0.00025
+    }
+  ],
+  "validation": {
+    "cnn": {
+      "mae_w": 604.453857421875,
+      "rmse_w": 727.7213580760152,
+      "r2": -0.00877225399017334,
+      "on_off_precision": 1.0,
+      "on_off_recall": 1.0,
+      "on_off_f1": 1.0,
+      "on_off_accuracy": 1.0,
+      "tp": 340,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "n": 340,
+      "true_on_fraction": 1.0
+    },
+    "baseline_constant": {
+      "mae_w": 632.3291625976562,
+      "rmse_w": 795.8690218873958,
+      "r2": -0.2065521478652954,
+      "on_off_precision": 1.0,
+      "on_off_recall": 1.0,
+      "on_off_f1": 1.0,
+      "on_off_accuracy": 1.0,
+      "tp": 340,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "n": 340,
+      "true_on_fraction": 1.0
+    },
+    "baseline_ridge": {
+      "mae_w": 462.87445068359375,
+      "rmse_w": 688.412144903037,
+      "r2": 0.09726560115814209,
+      "on_off_precision": 1.0,
+      "on_off_recall": 1.0,
+      "on_off_f1": 1.0,
+      "on_off_accuracy": 1.0,
+      "tp": 340,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "n": 340,
+      "true_on_fraction": 1.0
+    }
+  },
+  "test": {
+    "cnn": {
+      "mae_w": 600.2237548828125,
+      "rmse_w": 771.6951308645143,
+      "r2": -0.05249440670013428,
+      "on_off_precision": 1.0,
+      "on_off_recall": 1.0,
+      "on_off_f1": 1.0,
+      "on_off_accuracy": 1.0,
+      "tp": 455,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "n": 455,
+      "true_on_fraction": 1.0,
+      "energy_kwh_actual": 7.882561683654785,
+      "energy_kwh_pred": 9.082409858703613,
+      "energy_error_pct": 15.221551358574503,
+      "evaluated_hours": 7.583333333333333
+    },
+    "baseline_constant": {
+      "mae_w": 688.560302734375,
+      "rmse_w": 830.1962117475604,
+      "r2": -0.21811914443969727,
+      "on_off_precision": 1.0,
+      "on_off_recall": 1.0,
+      "on_off_f1": 1.0,
+      "on_off_accuracy": 1.0,
+      "tp": 455,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "n": 455,
+      "true_on_fraction": 1.0,
+      "energy_kwh_actual": 7.882561683654785,
+      "energy_kwh_pred": 10.546615600585938,
+      "energy_error_pct": 33.79680393057136,
+      "evaluated_hours": 7.583333333333333
+    },
+    "baseline_ridge": {
+      "mae_w": 422.25225830078125,
+      "rmse_w": 629.8989998404506,
+      "r2": 0.2987545132637024,
+      "on_off_precision": 1.0,
+      "on_off_recall": 0.989010989010989,
+      "on_off_f1": 0.994475138121547,
+      "on_off_accuracy": 0.989010989010989,
+      "tp": 450,
+      "fp": 0,
+      "fn": 5,
+      "tn": 0,
+      "n": 455,
+      "true_on_fraction": 1.0,
+      "energy_kwh_actual": 7.882561683654785,
+      "energy_kwh_pred": 8.673041343688965,
+      "energy_error_pct": 10.028207729389695,
+      "evaluated_hours": 7.583333333333333
+    }
+  },
+  "software": {
+    "python": "3.13.5",
+    "torch": "2.9.1+cpu",
+    "numpy": "2.3.2",
+    "pandas": "2.3.2"
+  },
+  "targets_all": [
+    "air_conditioner_m5_w"
+  ],
+  "feature_order": [
+    "mains_w window, oldest -> newest"
+  ],
+  "output": "models/nilm/air_conditioner_m5_w_gru_w18"
+}

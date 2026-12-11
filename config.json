@@ -1,0 +1,20 @@
+{
+  "serial_port": "/dev/ttyS0",
+  "baud_rate": 115200,
+  "nominal_voltage": 230.0,
+  "contract_demand_kw": 25.0,
+  "baseline_healthy_kw": 10.2,
+  "baseline_healthy_current": 14.8,
+  "baseline_healthy_pf": 0.96,
+  "mechanical_wear_pct": 15.0,
+  "pf_warning_threshold": 0.85,
+  "overload_warn_pct": 88.0,
+  "sag_threshold_pct": 10.0,
+  "swell_threshold_pct": 10.0,
+  "pvur_limit": 2.5,
+  "pcur_limit": 15.0,
+  "frequency_nominal": 50.0,
+  "frequency_tolerance": 0.5,
+  "tariff_rate_kwh": 7.5,
+  "carbon_factor": 0.82
+}

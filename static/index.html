@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Voltix AI - Machine Health & Energy Monitor</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/style.css?v=5">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300..600;1,8..60,300..600&family=Source+Serif+Pro:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Vendor libraries -->
+  <script src="/static/vendor/chart.umd.min.js"></script>
+  <script src="/static/vendor/lucide.min.js"></script>
+</head>
+<body class="light-theme kiosk-screen">
+  <div class="dashboard-wrapper">
+    
+    <!-- Top Header: Industrial HMI Bar -->
+    <header class="top-nav">
+      <div class="brand-section">
+        <div class="brand-logo">
+          <i data-lucide="zap" class="logo-icon"></i>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">VOLTIX<span class="accent-text">.AI</span></h1>
+        </div>
+      </div>
+
+      <!-- Center: View Navigation & Connection Status -->
+      <div class="header-center-info">
+        <nav class="view-nav" id="view-nav" aria-label="Dashboard Views">
+          <button type="button" class="view-tab active" data-view="live">
+            <i data-lucide="activity" class="micro-icon"></i> Live Monitor
+          </button>
+          <button type="button" class="view-tab" data-view="database">
+            <i data-lucide="database" class="micro-icon"></i> Database Readings
+          </button>
+          <button type="button" class="view-tab" data-view="dataset">
+            <i data-lucide="brain-circuit" class="micro-icon"></i> Model Lab
+          </button>
+        </nav>
+        <div class="connection-pill" id="conn-pill">
+          <span class="pulse-indicator" id="pulse-dot"></span>
+          <span class="conn-text" id="conn-text">Modbus RS485 Active</span>
+        </div>
+        <button type="button" class="db-pill db-pill-btn" id="db-pill" title="Open Database Readings Dashboard">
+          <i data-lucide="database" class="db-icon"></i>
+          <span class="db-text" id="db-text">SQLite: connecting…</span>
+        </button>
+      </div>
+
+      <!-- Right Header Actions -->
+      <div class="header-actions">
+        <!-- Theme Toggle: Light / Dark -->
+        <button class="icon-btn" id="btn-theme-toggle" title="Toggle Light / Dark Theme">
+          <i data-lucide="moon" id="theme-icon"></i>
+        </button>
+
+        <div class="clock-display" id="clock-display">--:--:--</div>
+        
+        <button class="icon-btn" id="btn-settings" title="Thresholds & Configuration">
+          <i data-lucide="settings"></i>
+        </button>
+        <button class="icon-btn" id="btn-fullscreen" title="Toggle Fullscreen">
+          <i data-lucide="maximize"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== VIEW 1: LIVE MONITOR ==================== -->
+    <div class="view-container view-live active" id="view-live">
+
+    <!-- Diagnostic Status Banner -->
+    <section class="diagnostic-hero-banner status-box-optimal" id="machine-status-box">
+      <div class="banner-left">
+        <h2 class="machine-headline" id="machine-headline">Machine Operating Normally</h2>
+        <p class="machine-action-msg" id="machine-action-msg">All parameters within baseline</p>
+      </div>
+
+      <div class="banner-right">
+        <div class="hero-diag-indicators">
+          <div class="diag-card" id="card-diag-bearings">
+            <span class="diag-title">Bearings</span>
+            <span class="diag-badge text-emerald" id="diag-bearings-status">Normal</span>
+          </div>
+
+          <div class="diag-card" id="card-diag-stator">
+            <span class="diag-title">Stator PF</span>
+            <span class="diag-badge text-emerald" id="diag-stator-status">0.96</span>
+          </div>
+
+          <div class="diag-card" id="card-diag-overload">
+            <span class="diag-title">Load</span>
+            <span class="diag-badge text-blue" id="diag-overload-status">42%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Content: Single-Screen 2-Column Unified Layout -->
+    <main class="single-screen-content">
+      
+      <!-- ================= LEFT COLUMN: Electrical Instrumentation & KPIs ================= -->
+      <section class="screen-col left-col">
+        
+        <!-- Primary KPI Cards Grid -->
+        <div class="primary-kpis-grid">
+          
+          <!-- KPI 1: Active Power -->
+          <div class="stat-card stat-card-power">
+            <div class="stat-card-top">
+              <span class="stat-label">Active Power</span>
+            </div>
+            <div class="stat-val-container">
+              <span class="stat-big-val text-blue font-mono" id="val-total-kw">--</span>
+              <span class="stat-unit">kW</span>
+            </div>
+            <div class="stat-subtext">
+              <span class="font-mono" id="val-total-watts">-- W</span> · <span id="val-detected-load">Standby</span>
+            </div>
+          </div>
+
+          <!-- Live current for each phase; EM2M is used as the L1 fallback -->
+          <div class="stat-card stat-card-current">
+            <div class="stat-card-top">
+              <span class="stat-label">Phase Currents</span>
+            </div>
+            <div class="phase-current-values" aria-label="Live current by phase">
+              <div class="phase-current-row"><span>L1</span><span class="font-mono" id="val-current-l1">--</span><span>A</span></div>
+              <div class="phase-current-row"><span>L2</span><span class="font-mono" id="val-current-l2">--</span><span>A</span></div>
+              <div class="phase-current-row"><span>L3</span><span class="font-mono" id="val-current-l3">--</span><span>A</span></div>
+            </div>
+            <div class="stat-subtext" id="val-current-status">Waiting for meter data</div>
+          </div>
+
+          <!-- KPI 2: Power Factor -->
+          <div class="stat-card stat-card-pf">
+            <div class="stat-card-top">
+              <span class="stat-label">Power Factor</span>
+            </div>
+            <div class="stat-val-container">
+              <span class="stat-big-val text-emerald font-mono" id="val-total-pf">--</span>
+              <span class="stat-unit">PF</span>
+            </div>
+            <div class="stat-subtext">
+              <span class="font-mono" id="val-total-kva">--</span> kVA · <span class="font-mono" id="val-total-kvar">--</span> kVAr
+            </div>
+          </div>
+
+          <!-- KPI 3: Grid Frequency -->
+          <div class="stat-card stat-card-hz">
+            <div class="stat-card-top">
+              <span class="stat-label">Frequency</span>
+            </div>
+            <div class="stat-val-container">
+              <span class="stat-big-val font-mono" id="val-frequency">--</span>
+              <span class="stat-unit">Hz</span>
+            </div>
+            <div class="stat-subtext">
+              Health <span class="text-purple font-mono" id="health-score-num">100%</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Three-Phase Live Telemetry -->
+        <div class="panel-card phase-instrumentation-card">
+          <div class="three-phase-grid">
+            <!-- Phase 1: L1 / R-Phase -->
+            <div class="phase-tile phase-tile-r" id="tile-phase-l1">
+              <div class="phase-tile-header">
+                <span class="phase-pill pill-r">Phase L1 (Red)</span>
+                <span class="phase-status-tag tag-live" id="tag-phase-l1">Live 230V</span>
+              </div>
+              <div class="phase-readings">
+                <div class="phase-metric-box">
+                  <span class="p-lbl">Voltage</span>
+                  <div class="p-num-group">
+                    <span class="p-num font-mono text-phase1" id="em4m-v1">--</span>
+                    <span class="p-unit">V</span>
+                  </div>
+                </div>
+
+                <div class="phase-metric-box">
+                  <span class="p-lbl">Current</span>
+                  <div class="p-num-group">
+                    <span class="p-num font-mono" id="em4m-i1">--</span>
+                    <span class="p-unit">A</span>
+                  </div>
+                </div>
+              </div>
+              <div class="phase-tile-footer">
+                Power: <span class="font-mono text-blue" id="split-em4m-kw">-- kW</span>
+              </div>
+            </div>
+
+            <!-- Phase 2: L2 / Y-Phase -->
+            <div class="phase-tile phase-tile-y" id="tile-phase-l2">
+              <div class="phase-tile-header">
+                <span class="phase-pill pill-y">Phase L2 (Yellow)</span>
+                <span class="phase-status-tag tag-unwired" id="tag-phase-l2">Open / Unwired</span>
+              </div>
+              <div class="phase-readings">
+                <div class="phase-metric-box">
+                  <span class="p-lbl">Voltage</span>
+                  <div class="p-num-group">
+                    <span class="p-num font-mono text-phase2" id="em4m-v2">--</span>
+                    <span class="p-unit">V</span>
+                  </div>
+                </div>
+
+                <div class="phase-metric-box">
+                  <span class="p-lbl">Current</span>
+                  <div class="p-num-group">
+                    <span class="p-num font-mono" id="em4m-i2">--</span>
+                    <span class="p-unit">A</span>
+                  </div>
+                </div>
+              </div>
+              <div class="phase-tile-footer">
+                Status:&nbsp;<span class="font-mono text-muted" id="split-em4m-kva">Single-Phase Bench</span>
+              </div>
+            </div>
+
+            <!-- Phase 3: L3 / B-Phase -->
+            <div class="phase-tile phase-tile-b" id="tile-phase-l3">
+              <div class="phase-tile-header">
+                <span class="phase-pill pill-b">Phase L3 (Blue)</span>
+                <span class="phase-status-tag tag-unwired" id="tag-phase-l3">Open / Unwired</span>
+              </div>
+              <div class="phase-readings">
+                <div class="phase-metric-box">
+                  <span class="p-lbl">Voltage</span>
+                  <div class="p-num-group">
+                    <span class="p-num font-mono text-phase3" id="em4m-v3">--</span>
+                    <span class="p-unit">V</span>
+                  </div>
+                </div>
+
+                <div class="phase-metric-box">
+                  <span class="p-lbl">Current</span>
+                  <div class="p-num-group">
+                    <span class="p-num font-mono" id="em4m-i3">--</span>
+                    <span class="p-unit">A</span>
+                  </div>
+                </div>
+              </div>
+              <div class="phase-tile-footer">
+                Energy: <span class="font-mono text-emerald" id="split-em4m-kwh">-- kWh</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Secondary Single-Phase Circuit Bar (EM2M Auxiliary) -->
+          <div class="em2m-aux-bar">
+            <span class="aux-title">Aux Circuit:</span>
+            <div class="aux-metrics">
+              <span><span class="font-mono" id="em2m-v">--</span> V</span>
+              <span><span class="font-mono" id="em2m-i">--</span> A</span>
+              <span><span class="font-mono text-blue" id="em2m-kw">--</span> kW</span>
+              <span>PF <span class="font-mono text-emerald" id="em2m-pf">--</span></span>
+              <span><span class="font-mono" id="em2m-kwh">--</span> kWh</span>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ================= RIGHT COLUMN: AI Load Forecast & Power Quality ================= -->
+      <section class="screen-col right-col">
+        
+        <!-- Live AI Load Forecast Chart -->
+        <div class="panel-card chart-panel-large">
+          <div class="panel-header-compact">
+            <h3 class="panel-title">Load Forecast (15 Min)</h3>
+            <span class="status-chip chip-good" id="forecast-risk-badge">Low Risk</span>
+          </div>
+
+          <div class="chart-canvas-wrapper">
+            <canvas id="loadForecastChart"></canvas>
+          </div>
+
+          <div class="chart-footer-row">
+            <div class="ch-stat">
+              <span class="ch-lbl">Peak:</span>
+              <span class="text-blue font-mono" id="forecast-peak-kw">-- kW</span>
+            </div>
+            <div class="ch-stat">
+              <span class="ch-lbl">Trend:</span>
+              <span id="forecast-trend-txt">Stable</span>
+            </div>
+            <div class="ch-stat">
+              <span class="ch-lbl">Model:</span>
+              <span class="text-purple font-mono" id="forecast-model-txt">Refined</span>
+            </div>
+            <div class="ch-stat">
+              <span class="ch-lbl">Limit:</span>
+              <span class="text-slate font-mono" id="forecast-limit-txt">25.0 kW</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live NILM Appliance Estimates -->
+        <div class="panel-card" id="live-nilm-panel">
+          <div class="panel-header-compact">
+            <h3 class="panel-title">NILM Appliance Estimates</h3>
+            <span class="status-chip chip-good" id="live-nilm-status">Loading</span>
+          </div>
+          <div class="table-scroll-compact">
+            <table class="data-table compact-table">
+              <thead>
+                <tr>
+                  <th>Appliance</th>
+                  <th>Power</th>
+                  <th>State</th>
+                </tr>
+              </thead>
+              <tbody id="live-nilm-tbody">
+                <tr><td colspan="3" class="text-muted">Waiting for live model samples...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Power Quality (PVUR / PCUR) & Cost Summary -->
+        <div class="panel-card power-quality-summary-card">
+          <div class="pq-metrics-row">
+            
+            <div class="pq-block">
+              <span class="pq-label">Voltage Unbalance</span>
+              <span class="pq-val font-mono" id="val-pvur">0.0%</span>
+              <span class="pq-limit-text">Limit &lt; 2.5%</span>
+            </div>
+
+            <div class="pq-block">
+              <span class="pq-label">Current Unbalance</span>
+              <span class="pq-val font-mono" id="val-pcur">0.0%</span>
+              <span class="pq-limit-text">Limit &lt; 15%</span>
+            </div>
+
+            <div class="pq-block pq-cost-block">
+              <span class="pq-label">Est. 30-Day Bill</span>
+              <span class="pq-val text-blue font-mono">₹<span id="val-projected-cost">--</span></span>
+              <span class="pq-cost-rate">₹<span id="val-hourly-cost">--</span>/hr · <span id="val-carbon-kg">--</span> kg CO₂</span>
+            </div>
+
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+    </div><!-- end #view-live -->
+
+    <!-- ==================== VIEW 2: DATABASE READINGS DASHBOARD ==================== -->
+    <div class="view-container scrollable-view" id="view-database">
+      <div class="subpage-header">
+        <div>
+          <h2 class="subpage-title"><i data-lucide="database" class="panel-icon text-blue"></i> Database Telemetry &amp; Historical Readings</h2>
+          <p class="subpage-subtitle" id="db-range-subtitle">Inspect persisted SQLite meter channels, sampling gaps, power quality alerts, and run refined NILM predictions</p>
+        </div>
+        <div class="toolbar-controls">
+          <select id="db-range-select" class="control-select" aria-label="Time Range">
+            <option value="all" selected>All Readings</option>
+            <option value="1h">Last 1 Hour</option>
+            <option value="6h">Last 6 Hours</option>
+            <option value="24h">Last 24 Hours</option>
+            <option value="7d">Last 7 Days</option>
+          </select>
+          <select id="db-status-filter" class="control-select" aria-label="Status Filter">
+            <option value="">All Statuses</option>
+            <option value="NORMAL">NORMAL</option>
+            <option value="GRID READY">GRID READY</option>
+            <option value="STANDBY">STANDBY</option>
+            <option value="MECHANICAL WEAR">MECHANICAL WEAR</option>
+            <option value="STATOR WARNING">STATOR WARNING</option>
+            <option value="OVERLOAD ALERT">OVERLOAD ALERT</option>
+          </select>
+          <button type="button" class="btn btn-secondary" id="btn-db-refresh">
+            <i data-lucide="refresh-cw" class="micro-icon"></i> Refresh
+          </button>
+          <a class="btn btn-primary" id="btn-db-export" href="/api/db/export.csv" download="aggregate_readings.csv">
+            <i data-lucide="download" class="micro-icon"></i> Export CSV
+          </a>
+        </div>
+      </div>
+
+      <!-- DB Summary KPI Strip -->
+      <div class="kpi-strip-6" id="db-kpi-strip">
+        <div class="mini-kpi-card">
+          <span class="mini-kpi-label">Stored Rows</span>
+          <span class="mini-kpi-val font-mono text-blue" id="db-kpi-count">--</span>
+          <span class="mini-kpi-sub" id="db-kpi-size">--</span>
+        </div>
+        <div class="mini-kpi-card">
+          <span class="mini-kpi-label">Mean / Peak Load</span>
+          <span class="mini-kpi-val font-mono" id="db-kpi-power">--</span>
+          <span class="mini-kpi-sub" id="db-kpi-power-sub">Total kW</span>
+        </div>
+        <div class="mini-kpi-card">
+          <span class="mini-kpi-label">Energy Span</span>
+          <span class="mini-kpi-val font-mono text-emerald" id="db-kpi-kwh">--</span>
+          <span class="mini-kpi-sub">Meter kWh delta</span>
+        </div>
+        <div class="mini-kpi-card">
+          <span class="mini-kpi-label">Voltage (Avg / Range)</span>
+          <span class="mini-kpi-val font-mono" id="db-kpi-voltage">--</span>
+          <span class="mini-kpi-sub" id="db-kpi-voltage-sub">--</span>
+        </div>
+        <div class="mini-kpi-card">
+          <span class="mini-kpi-label">Avg PF &amp; Health</span>
+          <span class="mini-kpi-val font-mono text-purple" id="db-kpi-pf-health">--</span>
+          <span class="mini-kpi-sub" id="db-kpi-hz-sub">--</span>
+        </div>
+        <div class="mini-kpi-card">
+          <span class="mini-kpi-label">Sampling Integrity</span>
+          <span class="mini-kpi-val font-mono" id="db-kpi-gaps">--</span>
+          <span class="mini-kpi-sub" id="db-kpi-gaps-sub">Gap scan (1.5x)</span>
+        </div>
+      </div>
+
+      <!-- DB Historical Charts -->
+      <div class="two-col-charts">
+        <div class="panel-card subpage-chart-card">
+          <div class="panel-header-compact">
+            <h3 class="panel-title">Historical Active Power &amp; Health Score</h3>
+            <span class="panel-sub font-mono" id="db-power-chart-meta">--</span>
+          </div>
+          <div class="subpage-canvas-wrap">
+            <canvas id="dbPowerChart"></canvas>
+          </div>
+        </div>
+        <div class="panel-card subpage-chart-card">
+          <div class="panel-header-compact">
+            <h3 class="panel-title">Historical Voltage &amp; Power Factor</h3>
+            <span class="panel-sub font-mono" id="db-voltage-chart-meta">--</span>
+          </div>
+          <div class="subpage-canvas-wrap">
+            <canvas id="dbVoltageChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Refined Model Inference on Database Readings -->
+      <div class="panel-card subpage-section-card">
+        <div class="panel-header-compact">
+          <div>
+            <h3 class="panel-title">Refined Model Inference on Database Readings</h3>
+            <span class="panel-sub" id="db-predict-meta">Converts DB channels into unified aggregate_* features and runs HGBR NILM + Forecast + Anomaly models</span>
+          </div>
+          <button type="button" class="btn btn-calibrate" id="btn-db-run-predict">
+            <i data-lucide="sparkles" class="micro-icon"></i> Run Prediction on DB
+          </button>
+        </div>
+        <div class="db-predict-grid">
+          <div class="sub-box">
+            <h4 class="sub-box-title">Next 15-Min Load Forecast (from DB Tail)</h4>
+            <div class="forecast-chips-row" id="db-forecast-chips">
+              <span class="text-muted">Click "Run Prediction on DB" or wait for load...</span>
+            </div>
+            <div class="db-agg-snapshot" id="db-agg-snapshot"></div>
+          </div>
+          <div class="sub-box">
+            <h4 class="sub-box-title">NILM Disaggregation Estimate (Top Active / Energy)</h4>
+            <div class="table-scroll-compact">
+              <table class="data-table compact-table">
+                <thead>
+                  <tr>
+                    <th>Appliance</th>
+                    <th>Est. kWh</th>
+                    <th>Mean kW</th>
+                    <th>Peak kW</th>
+                    <th>ON %</th>
+                    <th>Latest Prob</th>
+                  </tr>
+                </thead>
+                <tbody id="db-nilm-tbody">
+                  <tr><td colspan="6" class="text-muted">Loading prediction...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sampling Gaps & Power Quality Alerts -->
+      <div class="two-col-charts">
+        <div class="panel-card subpage-section-card">
+          <div class="panel-header-compact">
+            <h3 class="panel-title">Detected Timestamp Gaps</h3>
+            <span class="panel-sub font-mono" id="db-gaps-badge">--</span>
+          </div>
+          <div class="table-scroll-compact">
+            <table class="data-table compact-table">
+              <thead>
+                <tr>
+                  <th>Previous Reading</th>
+                  <th>Resumed At</th>
+                  <th>Duration</th>
+                  <th>Est. Missing</th>
+                </tr>
+              </thead>
+              <tbody id="db-gaps-tbody">
+                <tr><td colspan="4" class="text-muted">Scanning...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel-card subpage-section-card">
+          <div class="panel-header-compact">
+            <h3 class="panel-title">Power Quality Alerts Log</h3>
+            <span class="panel-sub font-mono" id="db-alerts-badge">--</span>
+          </div>
+          <div class="table-scroll-compact">
+            <table class="data-table compact-table">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Level</th>
+                  <th>Type</th>
+                  <th>Message</th>
+                </tr>
+              </thead>
+              <tbody id="db-alerts-tbody">
+                <tr><td colspan="4" class="text-muted">Loading alerts...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Paginated Telemetry Readings Table -->
+      <div class="panel-card subpage-section-card">
+        <div class="panel-header-compact">
+          <div>
+            <h3 class="panel-title">Telemetry Readings Browser (<span id="db-table-total">0</span> rows)</h3>
+          </div>
+          <div class="pagination-controls">
+            <select id="db-order-select" class="control-select">
+              <option value="desc" selected>Newest First</option>
+              <option value="asc">Oldest First</option>
+            </select>
+            <select id="db-pagesize-select" class="control-select">
+              <option value="25" selected>25 / page</option>
+              <option value="50">50 / page</option>
+              <option value="100">100 / page</option>
+            </select>
+            <button type="button" class="btn btn-secondary" id="btn-db-prev">Prev</button>
+            <span class="font-mono page-indicator" id="db-page-indicator">Page 1</span>
+            <button type="button" class="btn btn-secondary" id="btn-db-next">Next</button>
+          </div>
+        </div>
+        <div class="table-scroll-main">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Timestamp</th>
+                <th>Total kW</th>
+                <th>EM4M kW</th>
+                <th>EM2M kW</th>
+                <th>EM4M V1 (V)</th>
+                <th>EM2M V (V)</th>
+                <th>I1 (A)</th>
+                <th>PF</th>
+                <th>Hz</th>
+                <th>Health %</th>
+                <th>Status</th>
+                <th>₹/hr</th>
+              </tr>
+            </thead>
+            <tbody id="db-readings-tbody">
+              <tr><td colspan="13" class="text-muted">Loading database readings...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div><!-- end #view-database -->
+
+    <!-- ==================== VIEW 3: DATASET & MODEL LAB DASHBOARD ==================== -->
+    <div class="view-container scrollable-view" id="view-dataset">
+      <div class="subpage-header">
+        <div>
+          <h2 class="subpage-title"><i data-lucide="brain-circuit" class="panel-icon text-purple"></i> NILM Dataset Integration &amp; Refined Model Lab</h2>
+          <p class="subpage-subtitle" id="ds-subtitle">Integrated 30-day NILM dataset + HistGradientBoosting Two-Stage Model vs. RandomForest Baseline</p>
+        </div>
+        <div class="toolbar-controls">
+          <label class="inline-lbl">Window:</label>
+          <select id="ds-day-select" class="control-select" aria-label="Dataset Day">
+            <!-- populated dynamically 1..30 -->
+          </select>
+          <select id="ds-event-select" class="control-select" aria-label="Jump to Labelled Event">
+            <option value="">-- Jump to Labelled Event --</option>
+          </select>
+          <button type="button" class="btn btn-primary" id="btn-ds-reload">
+            <i data-lucide="play" class="micro-icon"></i> Inspect Window
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-card subpage-section-card">
+        <div class="panel-header-compact">
+          <h3 class="panel-title">Model Inventory &amp; Runtime Status</h3>
+          <span class="panel-sub font-mono" id="model-runtime-subtitle">Loading bundle metadata...</span>
+        </div>
+        <div class="table-scroll-compact">
+          <table class="data-table compact-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Version</th>
+                <th>Status</th>
+                <th>Features</th>
+                <th>Supported Outputs / Horizons</th>
+                <th>File Update</th>
+              </tr>
+            </thead>
+            <tbody id="model-status-tbody">
+              <tr><td colspan="6" class="text-muted">Loading model status...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Model Refinement Comparison Cards -->
+      <div class="kpi-strip-6" id="model-comparison-kpis">
+        <div class="mini-kpi-card">
+          <span class="mini-kpi-label">Macro MAE (kW)</span>
+          <span class="mini-kpi-val font-mono text-emerald" id="cmp-macro-mae">--</span>
+          <span class="mini-kpi-sub" id="cmp-macro-mae-sub">vs Baseline</span>
+        </div>
+        <div class="mini-kpi-card">
+          <span class="mini-kpi-label">Macro ON/OFF F1</span>
+          <span class="mini-kpi-val font-mono text-blue" id="cmp-macro-f1">--</span>
+          <span class="mini-kpi-sub" id="cmp-macro-f1-sub">vs Baseline</span>
+        </div>
+        <div class="mini-kpi-card">
+          <span class="mini-kpi-label">Aggregate NDE</span>
+          <span class="mini-kpi-val font-mono text-purple" id="cmp-nde">--</span>
+          <span class="mini-kpi-sub" id="cmp-nde-sub">Lower is better</span>
+        </div>
+        <div class="mini-kpi-card">
+          <span class="mini-kpi-label">Energy Error</span>
+          <span class="mini-kpi-val font-mono" id="cmp-energy-err">--</span>
+          <span class="mini-kpi-sub" id="cmp-energy-err-sub">vs Baseline</span>
+        </div>
+        <div class="mini-kpi-card">
+          <span class="mini-kpi-label">15m Forecast MAE</span>
+          <span class="mini-kpi-val font-mono text-emerald" id="cmp-fc-mae">--</span>
+          <span class="mini-kpi-sub" id="cmp-fc-sub">vs Legacy Polyfit</span>
+        </div>
+        <div class="mini-kpi-card">
+          <span class="mini-kpi-label">Dataset Corpus</span>
+          <span class="mini-kpi-val font-mono" id="ds-kpi-rows">--</span>
+          <span class="mini-kpi-sub" id="ds-kpi-span">--</span>
+        </div>
+      </div>
+
+      <!-- Event Highlight Banner (if event selected) -->
+      <div class="event-banner" id="ds-event-banner" style="display:none;"></div>
+
+      <!-- Dataset Charts Row -->
+      <div class="two-col-charts">
+        <div class="panel-card subpage-chart-card">
+          <div class="panel-header-compact">
+            <h3 class="panel-title">Mains Aggregate vs. Disaggregated Sum (kW)</h3>
+            <span class="panel-sub font-mono" id="ds-agg-meta">--</span>
+          </div>
+          <div class="subpage-canvas-wrap">
+            <canvas id="dsAggregateChart"></canvas>
+          </div>
+        </div>
+        <div class="panel-card subpage-chart-card">
+          <div class="panel-header-compact">
+            <h3 class="panel-title">Top Appliances: Refined Predicted Power (kW)</h3>
+            <span class="panel-sub font-mono" id="ds-app-meta">Per-appliance predictions</span>
+          </div>
+          <div class="subpage-canvas-wrap">
+            <canvas id="dsAppliancesChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Window Disaggregation Breakdown + Load Forecast Accuracy Table -->
+      <div class="two-col-charts">
+        <div class="panel-card subpage-section-card">
+          <div class="panel-header-compact">
+            <h3 class="panel-title">Selected Window: Ground Truth vs. Refined Prediction</h3>
+            <span class="panel-sub font-mono" id="ds-window-fc-badge">--</span>
+          </div>
+          <div class="table-scroll-compact">
+            <table class="data-table compact-table">
+              <thead>
+                <tr>
+                  <th>Appliance</th>
+                  <th>Actual kWh</th>
+                  <th>Pred kWh</th>
+                  <th>Actual Peak</th>
+                  <th>Pred Peak</th>
+                  <th>Window MAE</th>
+                </tr>
+              </thead>
+              <tbody id="ds-window-tbody">
+                <tr><td colspan="6" class="text-muted">Loading window breakdown...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel-card subpage-section-card">
+          <div class="panel-header-compact">
+            <h3 class="panel-title">Load Forecaster Refinement (+1m to +15m)</h3>
+            <span class="panel-sub font-mono">Held-out 30% Test Set</span>
+          </div>
+          <div class="table-scroll-compact">
+            <table class="data-table compact-table">
+              <thead>
+                <tr>
+                  <th>Horizon</th>
+                  <th>Refined HGBR MAE</th>
+                  <th>Persistence MAE</th>
+                  <th>Legacy Polyfit MAE</th>
+                  <th>Refined RMSE</th>
+                </tr>
+              </thead>
+              <tbody id="cmp-forecast-tbody">
+                <tr><td colspan="5" class="text-muted">Loading forecast metrics...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Full Per-Appliance Benchmark Table -->
+      <div class="panel-card subpage-section-card">
+        <div class="panel-header-compact">
+          <h3 class="panel-title">Per-Appliance Benchmark: Baseline RandomForest vs. Refined Two-Stage HGBR</h3>
+          <span class="panel-sub font-mono" id="cmp-split-meta">Chronological 70/30 Held-Out Test Block</span>
+        </div>
+        <div class="table-scroll-main">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Appliance</th>
+                <th>ON Share %</th>
+                <th>Base MAE (kW)</th>
+                <th>Refined MAE (kW)</th>
+                <th>MAE Δ</th>
+                <th>Base F1</th>
+                <th>Refined F1</th>
+                <th>F1 Δ</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>Threshold τ</th>
+                <th>Gate Mode</th>
+              </tr>
+            </thead>
+            <tbody id="cmp-appliance-tbody">
+              <tr><td colspan="12" class="text-muted">Loading model benchmark...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div><!-- end #view-dataset -->
+
+    <!-- Settings Modal: Comprehensive System Configuration & Thresholds -->
+    <div class="modal-overlay" id="settings-modal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title-area">
+            <h3><i data-lucide="sliders" class="mini-icon text-blue"></i> System Configuration & Thresholds</h3>
+            <span class="modal-subtitle">Configure diagnostic thresholds, power quality standards, and hardware link</span>
+          </div>
+          <button class="modal-close" id="modal-close-btn">&times;</button>
+        </div>
+
+        <!-- Configuration Category Tabs -->
+        <div class="settings-tabs-nav">
+          <button type="button" class="tab-btn active" data-tab="tab-diagnostics">
+            <i data-lucide="activity" class="micro-icon"></i> Diagnostics
+          </button>
+          <button type="button" class="tab-btn" data-tab="tab-grid">
+            <i data-lucide="zap" class="micro-icon"></i> Grid & PQ
+          </button>
+          <button type="button" class="tab-btn" data-tab="tab-cost">
+            <i data-lucide="receipt" class="micro-icon"></i> Tariff & Bill
+          </button>
+          <button type="button" class="tab-btn" data-tab="tab-hardware">
+            <i data-lucide="cpu" class="micro-icon"></i> Hardware RS485
+          </button>
+        </div>
+
+        <div class="modal-body">
+          
+          <!-- TAB 1: Diagnostics & Machine Faults -->
+          <div class="tab-pane active" id="tab-diagnostics">
+            <!-- Live Baseline Auto-Calibration Box -->
+            <div class="calibrate-box">
+              <div class="calibrate-header">
+                <span class="calibrate-title"><i data-lucide="crosshair" class="micro-icon"></i> Auto-Calibrate Baseline From Live Machine</span>
+              </div>
+              <p class="calibrate-desc">
+                Run the physical motor under normal healthy load, then click below. The system locks live active kW, current, and PF as the healthy reference baseline and fits the NILM Isolation Forest model.
+              </p>
+              <div class="calibrate-actions">
+                <button type="button" class="btn btn-calibrate" id="btn-calibrate-baseline">
+                  <i data-lucide="crosshair" class="mini-icon"></i> Capture Current Load as Baseline
+                </button>
+                <span class="calibrate-status" id="calibration-feedback"></span>
+              </div>
+            </div>
+
+            <div class="settings-grid">
+              <div class="form-group">
+                <label>Healthy Machine Baseline (kW):</label>
+                <input type="number" id="setting-baseline-kw" value="10.2" step="0.1">
+                <small>Steady-state reference power under normal operating cycle.</small>
+              </div>
+
+              <div class="form-group">
+                <label>Bearing Friction Alert Limit (% above baseline):</label>
+                <input type="number" id="setting-wear-pct" value="15.0" step="0.5">
+                <small>Alert triggers if machine power exceeds baseline by this %.</small>
+              </div>
+
+              <div class="form-group">
+                <label>Stator PF Warning Threshold:</label>
+                <input type="number" id="setting-pf-threshold" value="0.85" step="0.01" min="0.5" max="1.0">
+                <small>Winding degradation alert triggers if motor PF drops below this.</small>
+              </div>
+
+              <div class="form-group">
+                <label>Contract Demand Limit (kW):</label>
+                <input type="number" id="setting-demand-limit" value="25.0" step="0.5">
+                <small>Maximum utility demand limit for plant / motor.</small>
+              </div>
+
+              <div class="form-group">
+                <label>Thermal Overload Warning Level (% of Demand):</label>
+                <input type="number" id="setting-overload-pct" value="88.0" step="1.0" min="50" max="100">
+                <small>Triggers high-priority overload alert before thermal cutout.</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: Grid & Power Quality Standards -->
+          <div class="tab-pane" id="tab-grid">
+            <div class="settings-grid">
+              <div class="form-group">
+                <label>Nominal Voltage (V L-N):</label>
+                <input type="number" id="setting-nominal-v" value="230" step="1">
+                <small>Nominal line-to-neutral base voltage (e.g. 230V).</small>
+              </div>
+
+              <div class="form-group">
+                <label>Voltage Sag Trigger (% drop):</label>
+                <input type="number" id="setting-sag-pct" value="10.0" step="0.5" min="5" max="30">
+                <small>Alert if voltage drops below this % of nominal (e.g. 10% = &lt;207V).</small>
+              </div>
+
+              <div class="form-group">
+                <label>Voltage Swell Trigger (% surge):</label>
+                <input type="number" id="setting-swell-pct" value="10.0" step="0.5" min="5" max="30">
+                <small>Alert if voltage surges above this % of nominal (e.g. 10% = &gt;253V).</small>
+              </div>
+
+              <div class="form-group">
+                <label>Max Voltage Unbalance (PVUR %):</label>
+                <input type="number" id="setting-pvur-limit" value="2.5" step="0.1">
+                <small>IEEE/NEMA max allowable voltage imbalance limit.</small>
+              </div>
+
+              <div class="form-group">
+                <label>Max Current Unbalance (PCUR %):</label>
+                <input type="number" id="setting-pcur-limit" value="15.0" step="0.5">
+                <small>NEMA motor phase current imbalance warning limit.</small>
+              </div>
+
+              <div class="form-group">
+                <label>Nominal Grid Frequency (Hz):</label>
+                <input type="number" id="setting-freq-nom" value="50.0" step="0.1">
+                <small>Standard grid frequency (50 Hz / 60 Hz).</small>
+              </div>
+
+              <div class="form-group">
+                <label>Frequency Tolerance (± Hz):</label>
+                <input type="number" id="setting-freq-tol" value="0.50" step="0.05">
+                <small>Maximum allowed frequency deviation before alerting.</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: Tariff & Cost Calculations -->
+          <div class="tab-pane" id="tab-cost">
+            <div class="settings-grid">
+              <div class="form-group">
+                <label>Electricity Tariff Rate (₹ per kWh):</label>
+                <input type="number" id="setting-tariff" value="7.50" step="0.10">
+                <small>Commercial utility tariff for hourly rate &amp; 30-day bill projection.</small>
+              </div>
+
+              <div class="form-group">
+                <label>Carbon Emission Factor (kg CO₂ / kWh):</label>
+                <input type="number" id="setting-carbon" value="0.82" step="0.01">
+                <small>Grid emission factor to estimate carbon footprint from kWh.</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: Hardware RS485 Communication -->
+          <div class="tab-pane" id="tab-hardware">
+            <div class="settings-grid">
+              <div class="form-group">
+                <label>Serial Device Port:</label>
+                <input type="text" id="setting-serial-port" value="/dev/ttyS0" placeholder="/dev/ttyS0 or /dev/ttyUSB0">
+                <small>Hardware UART port connected to RS485 transceiver (e.g. /dev/ttyS0 or /dev/ttyUSB0).</small>
+              </div>
+
+              <div class="form-group">
+                <label>Baud Rate:</label>
+                <select id="setting-baud-rate" class="setting-select">
+                  <option value="9600">9600 baud</option>
+                  <option value="19200">19200 baud</option>
+                  <option value="38400">38400 baud</option>
+                  <option value="57600">57600 baud</option>
+                  <option value="115200" selected>115200 baud (Default)</option>
+                </select>
+                <small>Baud rate matching microcontroller RS485 Modbus gateway.</small>
+              </div>
+            </div>
+
+            <div class="hardware-status-banner" id="hw-status-banner">
+              <i data-lucide="info" class="micro-icon text-blue"></i>
+              <span id="hw-status-desc">Active Port: /dev/ttyS0 @ 115200 baud</span>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-danger-outline" id="btn-reset-defaults">
+            <i data-lucide="rotate-ccw" class="micro-icon"></i> Reset Defaults
+          </button>
+          <div class="footer-right-actions">
+            <button class="btn btn-secondary" id="btn-cancel-settings">Cancel</button>
+            <button class="btn btn-primary" id="btn-save-settings">Save All Configurations</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="/static/app.js?v=6"></script>
+  <script src="/static/dashboards.js?v=2"></script>
+</body>
+</html>

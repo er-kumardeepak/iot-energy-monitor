@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.log
+*.bak.*
+.freebuff
+
+# Local runtime databases and SQLite journal files
+data/*.db
+data/*.db-*
+
+# Very large raw source CSVs exceed GitHub's file size limit
+VOLTEX_NILM/VOLTEX_NILM/dataset/aggregate_fan/iawe/*.csv

@@ -1,0 +1,77 @@
+{
+  "selection_metric": "validation MAE (test never used)",
+  "block_seconds": 10,
+  "on_threshold_w": 10.0,
+  "models": {
+    "air_conditioner_m5_w": {
+      "dir": "models/nilm/air_conditioner_m5_w_gru_w18",
+      "component": "ridge",
+      "window_seconds": 180,
+      "val_mae_w": 462.87445068359375,
+      "test_mae_w": 422.25225830078125
+    },
+    "air_conditioner_w": {
+      "dir": "models/nilm/air_conditioner_w_seq2point_w18",
+      "component": "seq2point",
+      "window_seconds": 180,
+      "val_mae_w": 110.77334594726562,
+      "test_mae_w": 119.7403564453125
+    },
+    "bulb_count": {
+      "dir": "models/nilm/bulb_count_seq2point_w18",
+      "component": "seq2point",
+      "window_seconds": 180,
+      "val_mae_w": 0.6737825274467468,
+      "test_mae_w": 0.6288031935691833
+    },
+    "bulb_power_w": {
+      "dir": "models/nilm/bulb_power_w_seq2point_w18",
+      "component": "seq2point",
+      "window_seconds": 180,
+      "val_mae_w": 23.095813751220703,
+      "test_mae_w": 21.37390899658203
+    },
+    "fan_count": {
+      "dir": "models/nilm/fan_count_seq2point_w18",
+      "component": "seq2point",
+      "window_seconds": 180,
+      "val_mae_w": 0.8853250741958618,
+      "test_mae_w": 0.8596463799476624
+    },
+    "fan_power_w": {
+      "dir": "models/nilm/fan_power_w_seq2point_w18",
+      "component": "seq2point",
+      "window_seconds": 180,
+      "val_mae_w": 52.56920623779297,
+      "test_mae_w": 50.825721740722656
+    },
+    "fridge_w": {
+      "dir": "models/nilm/fridge_w_seq2point_w30",
+      "component": "seq2point",
+      "window_seconds": 300,
+      "val_mae_w": 26.46570587158203,
+      "test_mae_w": 28.27488899230957
+    },
+    "laptop_computer_w": {
+      "dir": "models/nilm/laptop_computer_w_seq2point_w18",
+      "component": "seq2point",
+      "window_seconds": 180,
+      "val_mae_w": 17.919967651367188,
+      "test_mae_w": 21.329469680786133
+    },
+    "television_w": {
+      "dir": "models/nilm/television_w_seq2point_w18",
+      "component": "seq2point",
+      "window_seconds": 180,
+      "val_mae_w": 1.0373529195785522,
+      "test_mae_w": 1.1683027744293213
+    },
+    "water_filter_w": {
+      "dir": "models/nilm/water_filter_w_gru_w18",
+      "component": "gru",
+      "window_seconds": 180,
+      "val_mae_w": 0.5664143562316895,
+      "test_mae_w": 0.7614535093307495
+    }
+  }
+}

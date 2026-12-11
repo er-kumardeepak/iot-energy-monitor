@@ -1,0 +1,59 @@
+{
+  "dataset": "dataset\\aggregate_fan\\iawe_1hz.csv.gz",
+  "source": "iAWE (Zenodo 24361973) - measured aggregate mains, 1 Hz",
+  "targets": [
+    "fridge_w"
+  ],
+  "window_s": 120,
+  "stride_s": 30,
+  "split": {
+    "train_frac": 0.7,
+    "val_frac": 0.15,
+    "test_frac": 0.15,
+    "policy": "chronological, per continuous run, window-ending sample, 1-window guard band at boundaries"
+  },
+  "windows": {
+    "train": 73017,
+    "train_used": 8000,
+    "val": 15688,
+    "test": 15693
+  },
+  "best_val_mse_normalised": 0.865358829498291,
+  "epochs_run": 2,
+  "parameters": 27393,
+  "per_target": {
+    "fridge_w": {
+      "cnn": {
+        "mae_w": 37.089752197265625,
+        "rmse_w": 45.69441423399035,
+        "r2": 0.03750211000442505,
+        "on_off_f1": 0.7767081108469424,
+        "energy_kwh_actual": 252.58006286621094,
+        "energy_kwh_pred": 296.7643737792969
+      },
+      "baseline_constant": {
+        "mae_w": 42.242374420166016,
+        "rmse_w": 46.577899613678106,
+        "on_off_f1": 0.7767081108469424
+      },
+      "baseline_ridge": {
+        "mae_w": 42.36323165893555,
+        "rmse_w": 47.09763794501801,
+        "on_off_f1": 0.7767081108469424
+      }
+    }
+  },
+  "train_seconds": 44.5,
+  "history": [
+    {
+      "epoch": 1,
+      "train_mse": 1.1286833686828612,
+      "val_mse": 0.8846490979194641
+    },
+    {
+      "epoch": 2,
+      "train_mse": 0.9368056979179382,
+      "val_mse": 0.865358829498291
+    }
+  ]
+}

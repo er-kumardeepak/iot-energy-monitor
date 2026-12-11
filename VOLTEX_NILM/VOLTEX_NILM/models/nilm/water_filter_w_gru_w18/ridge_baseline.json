@@ -1,0 +1,37 @@
+{
+  "model": "ridge_on_window_statistics",
+  "alpha": 1.0,
+  "features": [
+    "mean",
+    "std",
+    "min",
+    "max",
+    "median",
+    "p25",
+    "p75",
+    "abs_diff_sum",
+    "second_half_mean",
+    "first_half_mean",
+    "last_sample"
+  ],
+  "feature_order": "see scripts/train_cnn.py::window_features",
+  "coef": [
+    -0.004087356384843588,
+    -0.0035391049459576607,
+    -0.0007108922582119703,
+    0.0013340756995603442,
+    0.0004877537430729717,
+    -0.0002787480771075934,
+    0.0009127538069151342,
+    3.7227255234029144e-05,
+    0.0011087170569226146,
+    0.0010951310396194458,
+    0.00014596275286749005
+  ],
+  "intercept": 0.7134827375411987,
+  "target": "water_filter_w",
+  "window_blocks": 18,
+  "block_seconds": 10,
+  "on_threshold_w": 10.0,
+  "note": "predictions are clipped to >= 0 at inference"
+}
